@@ -105,10 +105,9 @@ G
 
 Estimasi CPT menggunakan Laplace smoothing:
 
-\[
-P(X=x\mid Pa(X))=\frac{N(X=x,Pa(X))+\alpha}
-{\sum_x N(X=x,Pa(X))+\alpha|X|}
-\]
+$$
+P(X = x \mid \text{Pa}(X)) = \frac{N(X = x, \text{Pa}(X)) + \alpha}{\sum_{x'} N(X = x', \text{Pa}(X)) + \alpha |\text{Val}(X)|}
+$$
 
 Nilai default adalah `alpha = 1`.
 
@@ -116,12 +115,9 @@ Nilai default adalah `alpha = 1`.
 
 Inferensi dihitung dari joint distribution:
 
-\[
-P(\text{Medu},\text{Fedu},\text{failures},\text{higher},
-\text{studytime},G)
-=
-\prod_{node}P(node\mid parent)
-\]
+$$
+P(\text{Medu}, \text{Fedu}, \text{failures}, \text{higher}, \text{studytime}, G) = \prod_{X} P\big(X \mid \text{Pa}(X)\big)
+$$
 
 Notebook menyediakan inferensi untuk skenario E0-E6 serta analisis sensitivitas terhadap:
 
