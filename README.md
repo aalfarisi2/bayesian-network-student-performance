@@ -1,10 +1,18 @@
-# bayesian-network-student-performance
-Probabilistic modeling of student academic performance and pass outcomes in Portuguese secondary schools using a Bayesian Network on the UCI Student Performance dataset.
-# Bayesian Network untuk Prediksi Kelulusan Siswa
+# Pemodelan Ketidakpastian Prestasi Akademik Siswa dengan Bayesian Network
 
-Proyek mata kuliah Kecerdasan Buatan ini membangun alur analisis untuk memprediksi status kelulusan siswa menggunakan Bayesian Network. Alur dimulai dari praproses data, pembagian data latih/uji, seleksi fitur, diskretisasi, penentuan struktur DAG, sampai penyediaan data diskret untuk tahap pemodelan berikutnya.
+Proyek mata kuliah Kecerdasan Buatan ini mengimplementasikan Bayesian Network untuk memodelkan ketidakpastian prestasi akademik siswa. Sistem memprediksi status kelulusan berdasarkan pendidikan orang tua, riwayat kegagalan kelas, keinginan melanjutkan pendidikan tinggi, dan waktu belajar.
 
-Dataset yang digunakan adalah [Student Performance - Portuguese Course](https://archive.ics.uci.edu/dataset/320/student+performance). Target analisis adalah nilai akhir `G3`, yang dikonversi menjadi variabel biner:
+Dataset yang digunakan adalah Student Performance - Portuguese Course dari UCI:
+
+- Dataset: `student-por.csv`
+- Jumlah data awal: 649 siswa
+- Jumlah data setelah membuang `G3 = 0`: 634 siswa
+- Data latih: 507 siswa
+- Data uji: 127 siswa
+- Target: `G`
+- Variabel prediktor: `Medu`, `Fedu`, `failures`, `higher`, dan `studytime`
+
+Target dikonversi menjadi:
 
 - `Lulus`: `G3 >= 10`
 - `TidakLulus`: `G3 < 10`
@@ -18,32 +26,46 @@ Dataset yang digunakan adalah [Student Performance - Portuguese Course](https://
 | Muhammad Aulia Alfarisi | M0403241193 |
 | Hardian Indrajati | M0503261059 |
 
-## Ringkasan Proyek
+## Notebook Utama
 
-Tahap awal proyek melakukan:
+### `Notebook Final.ipynb`
 
-1. Membaca dataset `student-por.csv`.
-2. Membuang siswa dengan `G3 = 0`.
-3. Membuat target `G` dari `G3`.
-4. Membagi data secara stratifikasi menjadi data latih dan data uji.
-5. Melakukan ranking fitur menggunakan Cramer's V, Mutual Information, dan selisih peluang lulus.
-6. Mendiskretisasi fitur agar setiap node memiliki 2-3 kategori.
-7. Menganalisis hubungan antarvariabel dengan uji chi-square pvalue dan Cramer's V.
-8. Menentukan struktur DAG dan menghitung ukuran Conditional Probability Table (CPT).
-9. Menyimpan data latih/uji mentah dan diskret untuk anggota tim.
+Notebook ini merupakan implementasi lengkap untuk laporan akhir dan mencakup seluruh tahapan proyek:
 
-Variabel yang dipilih sebagai node adalah:
+1. Pengaturan parameter dan pemuatan dataset.
+2. Praproses serta pembagian data latih/uji secara stratified.
+3. Pemilihan variabel dan diskretisasi.
+4. Penentuan struktur DAG.
+5. Estimasi Conditional Probability Table (CPT) menggunakan Laplace smoothing.
+6. Inferensi pada skenario E0-E6.
+7. Validasi perhitungan manual.
+8. Analisis sensitivitas.
+9. Evaluasi model pada data uji.
+10. Penyimpanan tabel, CPT, data diskret, dan gambar.
 
-- `Medu`: pendidikan ibu
-- `Fedu`: pendidikan ayah
-- `failures`: riwayat pernah gagal kelas
-- `higher`: keinginan melanjutkan pendidikan tinggi
-- `studytime`: waktu belajar mingguan
-- `G`: status kelulusan
+Notebook ini menggunakan semua keputusan pemodelan dari data latih saja. Data uji hanya digunakan pada tahap evaluasi model.
 
-## Struktur DAG
+Untuk menjalankan notebook final:
 
-Struktur DAG yang digunakan saat ini adalah:
+```bash
+jupyter notebook "Notebook Final.ipynb"
+```
+
+Jalankan semua sel dari atas ke bawah menggunakan **Run All**. Letakkan `student-por.csv` dalam folder yang sama dengan notebook.
+
+## Notebook dan Script Pendukung
+
+| Berkas | Fungsi |
+|---|---|
+| `Notebook Final.ipynb` | Implementasi final, estimasi CPT, inferensi, sensitivitas, dan evaluasi |
+| `Proses Awal-v.1.2.ipynb` | Eksplorasi awal struktur DAG dan diskretisasi |
+| `Proses Awal.ipynb` | Versi awal analisis praproses dan struktur model |
+| `seleksifitur.py` | Seleksi fitur, ranking Cramer's V, dan profil fitur |
+| `grafik_variabel_terpilih.py` | Menghitung peluang lulus dan membuat grafik variabel terpilih |
+
+## Struktur DAG Final
+
+Struktur Bayesian Network yang digunakan adalah:
 
 ```text
 Medu      -> higher
@@ -53,83 +75,123 @@ higher    -> G
 studytime -> G
 ```
 
-Penentuan panah mempertimbangkan dukungan data serta justifikasi akademik. Struktur dapat dieksplorasi kembali melalui bagian pengaturan dan bagian eksplorasi DAG pada notebook `Proses Awal-v.1.2.ipynb`.
-
-## Praproses dan Pembagian Data
-
-- Data awal: 649 siswa.
-- Siswa dengan `G3 = 0` dibuang: 15 siswa.
-- Data yang dipakai: 634 siswa.
-- Data latih: 507 siswa.
-- Data uji: 127 siswa.
-- Seed pembagian data: `42`.
-- Proporsi lulus pada data latih: sekitar `86.6%`.
-
-Semua pembelajaran batas diskretisasi dan statistik fitur hanya menggunakan data latih. Data uji tidak digunakan untuk menentukan aturan atau struktur model.
+Panah ini dipilih berdasarkan gabungan dukungan data, Cramer's V, nilai p-value, dan justifikasi domain.
 
 ## Aturan Diskretisasi
 
-| Node | Kategori |
+| Variabel | Kategori |
 |---|---|
-| `Medu` | Dasar `< 3`, Lanjut `>= 3` |
-| `Fedu` | Dasar `< 3`, Lanjut `>= 3` |
-| `failures` | Tidak `= 0`, Pernah `>= 1` |
-| `higher` | Tidak `= no`, Ya `= yes` |
-| `studytime` | Rendah `= 1`, Sedang `= 2`, Tinggi `= 3-4` |
-| `G` | TidakLulus `G3 < 10`, Lulus `G3 >= 10` |
+| `Medu` | Dasar: `< 3`; Lanjut: `>= 3` |
+| `Fedu` | Dasar: `< 3`; Lanjut: `>= 3` |
+| `failures` | Tidak: `= 0`; Pernah: `>= 1` |
+| `higher` | Tidak: `no`; Ya: `yes` |
+| `studytime` | Rendah: `1`; Sedang: `2`; Tinggi: `3-4` |
+| `G` | TidakLulus: `G3 < 10`; Lulus: `G3 >= 10` |
 
-Fitur `G1`, `G2`, dan `G3` dikeluarkan sebagai kandidat agar target tidak bocor melalui nilai akademik sebelumnya. Fitur demografis sensitif juga dikeluarkan dari proses seleksi awal.
+Nilai `G1`, `G2`, dan `G3` dikeluarkan sebagai kandidat prediktor untuk mencegah kebocoran target. Fitur demografis sensitif juga dikeluarkan pada tahap seleksi awal.
 
-## Struktur Berkas
+## Estimasi CPT
+
+Notebook final memperkirakan CPT untuk keenam node:
+
+```text
+Medu
+Fedu
+failures
+higher
+studytime
+G
+```
+
+Estimasi CPT menggunakan Laplace smoothing:
+
+\[
+P(X=x\mid Pa(X))=\frac{N(X=x,Pa(X))+\alpha}
+{\sum_x N(X=x,Pa(X))+\alpha|X|}
+\]
+
+Nilai default adalah `alpha = 1`.
+
+## Inferensi
+
+Inferensi dihitung dari joint distribution:
+
+\[
+P(\text{Medu},\text{Fedu},\text{failures},\text{higher},
+\text{studytime},G)
+=
+\prod_{node}P(node\mid parent)
+\]
+
+Notebook menyediakan inferensi untuk skenario E0-E6 serta analisis sensitivitas terhadap:
+
+- Perubahan parameter CPT.
+- Nilai smoothing `alpha`.
+- Pengelompokan kategori `studytime`.
+
+## Evaluasi pada Data Uji
+
+Hasil evaluasi pada 127 data uji adalah:
+
+| Metrik | Model Bayesian Network | Model Prior |
+|---|---:|---:|
+| Brier score | 0.098884 | 0.116340 |
+| Log loss | 0.335990 | 0.395252 |
+| ROC AUC | 0.744652 | 0.500000 |
+| Balanced accuracy | 0.705615 | 0.500000 |
+
+Ambang balanced accuracy mengikuti peluang prior lulus pada data latih, sekitar `0.8461`.
+
+Confusion matrix model Bayesian Network:
+
+| Aktual \ Prediksi | TidakLulus | Lulus |
+|---|---:|---:|
+| TidakLulus | 9 | 8 |
+| Lulus | 13 | 97 |
+
+## Struktur Berkas Utama
 
 | Berkas | Fungsi |
 |---|---|
-| `Proses Awal-v.1.2.ipynb` | Notebook utama untuk diskretisasi, eksplorasi DAG, dan analisis CPT |
-| `student-por.csv` | Dataset siswa mata pelajaran Bahasa Portugis |
-| `student-mat.csv` | Dataset alternatif mata pelajaran Matematika |
-| `student.txt` | Penjelasan atribut dataset |
-| `train_mentah.csv` | Data latih sebelum diskretisasi |
-| `test_mentah.csv` | Data uji sebelum diskretisasi |
-| `train_diskret.csv` | Data latih fitur terpilih dalam bentuk diskret |
-| `test_diskret.csv` | Data uji fitur terpilih dalam bentuk diskret |
-| `tabel_diskretisasi.csv` | Aturan dan distribusi kategori node |
-| `tabel_panah.csv` | Hasil penentuan panah DAG beserta justifikasi |
-| `dag.png` | Visualisasi struktur DAG |
+| `student-por.csv` | Dataset utama Bahasa Portugis |
+| `student-mat.csv` | Dataset alternatif Matematika |
+| `student.txt` | Deskripsi atribut dataset |
+| `train_mentah.csv` | Data latih mentah |
+| `test_mentah.csv` | Data uji mentah |
+| `train_diskret.csv` | Data latih diskret |
+| `test_diskret.csv` | Data uji diskret |
+| `tabel_diskretisasi.csv` | Aturan diskretisasi |
+| `tabel_pasangan_variabel.csv` | Hubungan antar variabel |
+| `tabel_panah.csv` | Struktur dan justifikasi panah DAG |
+| `tabel_ukuran_cpt.csv` | Ukuran CPT dan parameter bebas |
+| `dag_edges.txt` | Daftar edge DAG |
+| `dag.png` | Visualisasi DAG |
+| `grafik_inferensi.png` | Grafik hasil inferensi |
+| `grafik_variabel_terpilih.png` | Distribusi variabel terpilih beserta peluang lulus |
+| `peluang_lulus_variabel_terpilih.csv` | Tabel `n`, kategori, batas, dan peluang lulus |
 
-## Cara Menjalankan
+Notebook final dapat menghasilkan keluaran berikut:
 
-### 1. Persiapan lingkungan
+- `train_diskret.csv`
+- `test_diskret.csv`
+- `tabel_diskretisasi.csv`
+- `tabel_pasangan_variabel.csv`
+- `tabel_panah.csv`
+- `tabel_ukuran_cpt.csv`
+- `tabel_inferensi_E0_E6.csv`
+- `tabel_manual_E1.csv`
+- `tabel_sensitivitas_parameter.csv`
+- `tabel_sensitivitas_alpha.csv`
+- `tabel_sensitivitas_diskretisasi.csv`
+- `tabel_evaluasi_uji.csv`
+- `cpt_<node>.csv` untuk setiap node
+- `dag_edges.txt`
+- `dag.png`
+- `grafik_inferensi.png`
 
-Gunakan Python 3 dengan paket berikut:
-
-```bash
-pip install numpy pandas matplotlib scipy scikit-learn jupyter
-```
-
-Pastikan `student-por.csv` berada satu folder dengan notebook atau script.
-
-### 2. Menjalankan notebook
-
-```bash
-jupyter notebook "Proses Awal-v.1.2.ipynb"
-```
-
-Jalankan sel dari bagian atas ke bawah. Untuk mengubah atau mengeksplorasi struktur DAG, ubah pengaturan pada bagian awal notebook, lalu jalankan ulang mulai bagian penentuan panah hingga bagian penyimpanan keluaran.
-
-
-
-## Output Analisis
-
-Beberapa hasil penting yang dihasilkan proyek ini:
-
-- Fitur `failures` memiliki hubungan paling kuat terhadap `G` pada data latih.
-- Fitur `higher` dan `studytime` menjadi bagian dari struktur yang memengaruhi target.
-- Struktur DAG akhir mencakup lima panah dengan lima node prediktor dan satu node target.
-- Node `G` memiliki 12 kolom CPT dan 12 parameter bebas berdasarkan konfigurasi induknya saat ini.
-- Terdapat kolom kombinasi pada CPT `G` dengan jumlah data kurang dari 5 sehingga perlu dipertimbangkan sebelum implementasi model final.
 
 ## Catatan
 
-- `train_diskret.csv` dan `test_diskret.csv` merupakan keluaran untuk tahap pemodelan tim.
-- Dataset tidak menyertakan data berpasangan dari dua mata pelajaran secara langsung dalam seluruh alur utama; notebook saat ini menggunakan `student-por.csv` secara default.
-- Semua hasil pemilihan fitur dan penentuan struktur harus didasarkan pada data latih agar proses pengujian tetap bebas dari kebocoran data.
+- Semua perhitungan batas kategori dan CPT menggunakan data latih agar tidak terjadi kebocoran data.
+- Data uji hanya dipakai untuk mengukur performa model akhir.
+- Struktur DAG dapat dieksplorasi ulang dengan mengubah `EDGES` pada bagian penentuan struktur, kemudian menjalankan ulang notebook dari bagian tersebut sampai akhir.
