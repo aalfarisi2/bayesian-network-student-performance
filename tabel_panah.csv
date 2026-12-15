@@ -1,0 +1,6 @@
+panah,V,p_value,dukungan_data,justifikasi
+Medu -> higher,0.19,0.0,didukung,Pendidikan ibu cenderung terkait dengan keinginan anak melanjutkan ke pendidikan tinggi.
+Fedu -> higher,0.165,0.0002,didukung,Pendidikan ayah cenderung terkait dengan keinginan anak melanjutkan ke pendidikan tinggi.
+failures -> G,0.386,0.0,didukung,Riwayat gagal kelas menandakan kendala penguasaan materi dasar sehingga terkait dengan nilai akhir.
+higher -> G,0.301,0.0,didukung,Motivasi melanjutkan pendidikan cenderung terkait dengan capaian nilai akhir.
+studytime -> G,0.16,0.0015,didukung,Waktu belajar mandiri mencerminkan usaha dan kesiapan materi sehingga terkait dengan nilai akhir.

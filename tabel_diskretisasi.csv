@@ -1,0 +1,14 @@
+node,kategori,batas,n_latih,persen,P(G=Lulus),P(G=TidakLulus)
+Medu,Dasar,Medu < 3,261,51.5,0.82,0.18
+Medu,Lanjut,Medu >= 3,246,48.5,0.91,0.09
+Fedu,Dasar,Fedu < 3,301,59.4,0.82,0.18
+Fedu,Lanjut,Fedu >= 3,206,40.6,0.93,0.07
+failures,Tidak,failures = 0,431,85.0,0.92,0.08
+failures,Pernah,failures >= 1,76,15.0,0.55,0.45
+higher,Tidak,higher = no,53,10.5,0.57,0.43
+higher,Ya,higher = yes,454,89.5,0.9,0.1
+studytime,Rendah,studytime = 1 (< 2 jam),161,31.8,0.79,0.21
+studytime,Sedang,studytime = 2 (2-5 jam),246,48.5,0.89,0.11
+studytime,Tinggi,studytime = 3-4 (> 5 jam),100,19.7,0.93,0.07
+G,Lulus,G3 >= 10,439,86.6,,
+G,TidakLulus,G3 < 10,68,13.4,,
